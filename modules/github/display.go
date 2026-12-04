@@ -69,7 +69,7 @@ func (widget *Widget) displayMyPullRequests(repo *Repo) string {
 
 	str := ""
 	for idx, pr := range prs {
-		str += fmt.Sprintf(` %s%s[green]["%d"]%4d[""][white] %s`, widget.mergeString(pr), widget.reviewString(repo, pr), maxItems+idx, *pr.Number, tview.Escape(*pr.Title))
+		str += fmt.Sprintf(` %s%s[green]["%d"]%4d[""][white] %s%s`, widget.mergeString(pr), widget.reviewString(repo, pr), maxItems+idx, *pr.Number, widget.draftString(pr), tview.Escape(*pr.Title))
 		str += "\n"
 		widget.Items = append(widget.Items, *pr.Number)
 	}
@@ -115,7 +115,7 @@ func (widget *Widget) displayMyReviewRequests(repo *Repo) string {
 
 	str := ""
 	for idx, pr := range prs {
-		str += fmt.Sprintf(` %s[green]["%d"]%4d[""][white] %s`, widget.reviewString(repo, pr), idx, *pr.Number, tview.Escape(*pr.Title))
+		str += fmt.Sprintf(` %s[green]["%d"]%4d[""][white] %s%s`, widget.reviewString(repo, pr), idx, *pr.Number, widget.draftString(pr), tview.Escape(*pr.Title))
 		str += "\n"
 		widget.Items = append(widget.Items, *pr.Number)
 	}
@@ -193,6 +193,16 @@ func (widget *Widget) reviewString(repo *Repo, pr *ghb.PullRequest) string {
 	}
 
 	return icons[ReviewNone]
+}
+
+// draftString renders "DRAFT" for a draft pull request and nothing for any
+// other.
+func (widget *Widget) draftString(pr *ghb.PullRequest) string {
+	if !widget.settings.showDraftStatus || !pr.GetDraft() {
+		return ""
+	}
+
+	return "DRAFT "
 }
 
 func (widget *Widget) mergeString(pr *ghb.PullRequest) string {
