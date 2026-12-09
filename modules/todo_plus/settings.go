@@ -55,6 +55,23 @@ func FromTodoist(name string, ymlConfig *config.Config, globalConfig *config.Con
 	return &settings
 }
 
+func FromTaskade(name string, ymlConfig *config.Config, globalConfig *config.Config) *Settings {
+	apiKey := ymlConfig.UString("apiKey", os.Getenv("WTF_TASKADE_TOKEN"))
+	cfg.ModuleSecret(name, globalConfig, &apiKey).Load()
+	projects := ymlConfig.UList("projects")
+	backend, _ := config.ParseYaml("apiKey: " + apiKey)
+	_ = backend.Set(".projects", projects)
+
+	settings := Settings{
+		Common: cfg.NewCommonSettingsFromModule(name, defaultTitle, defaultFocusable, ymlConfig, globalConfig),
+
+		backendType:     "taskade",
+		backendSettings: backend,
+	}
+
+	return &settings
+}
+
 func FromTrello(name string, ymlConfig *config.Config, globalConfig *config.Config) *Settings {
 
 	accessToken := ymlConfig.UString("accessToken", ymlConfig.UString("apikey", os.Getenv("WTF_TRELLO_ACCESS_TOKEN")))

@@ -313,6 +313,9 @@ func MakeWidget(
 	case "system":
 		settings := system.NewSettingsFromYAML(moduleName, moduleConfig, config)
 		widget = system.NewWidget(tviewApp, redrawChan, buildDate(), buildVersion(), settings)
+	case "taskade":
+		settings := todo_plus.FromTaskade(moduleName, moduleConfig, config)
+		widget = todo_plus.NewWidget(tviewApp, redrawChan, pages, settings)
 	case "textfile":
 		settings := textfile.NewSettingsFromYAML(moduleName, moduleConfig, config)
 		widget = textfile.NewWidget(tviewApp, redrawChan, pages, settings)
