@@ -246,7 +246,7 @@ func (widget *Widget) getTextAndDate(text string) (string, *time.Time) {
 		if parts[0] == "next" && len(parts) > 2 {
 			for i, d := range []string{"sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"} {
 				if strings.ToLower(parts[1]) == d {
-					date := now.AddDate(0, 0, int(now.Weekday())+7-i)
+					date := now.AddDate(0, 0, (i-int(now.Weekday())+6)%7+1)
 					return text[len(d)+5:], &date
 				}
 			}
