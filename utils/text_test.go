@@ -79,6 +79,20 @@ func Test_FindBetween(t *testing.T) {
 			right:    "}",
 			expected: []string{"cat", "dog"},
 		},
+		{
+			name:     "with text before the first bound",
+			input:    "pets: {cat} and {dog}",
+			left:     "{",
+			right:    "}",
+			expected: []string{"cat", "dog"},
+		},
+		{
+			name:     "with multi-character bounds",
+			input:    "<<cat>><<dog>>",
+			left:     "<<",
+			right:    ">>",
+			expected: []string{"cat", "dog"},
+		},
 	}
 
 	for _, tt := range tests {

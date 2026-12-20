@@ -49,17 +49,14 @@ func FindBetween(input string, left string, right string) []string {
 			break
 		}
 
-		if e <= i {
+		if e == 0 {
 			break
 		}
 
-		chunk := input[i : e+1]
-		input = input[i+e+1:]
+		chunk := input[i : i+e]
+		input = input[i+e+len(right):]
 
 		out = append(out, chunk)
-
-		i = i + e
-
 	}
 
 	return out
