@@ -46,6 +46,9 @@ func getBackend(backendType string) backend.Backend {
 	case "todoist":
 		backend := &backend.Todoist{}
 		return backend
+	case "taskade":
+		backend := &backend.Taskade{}
+		return backend
 	default:
 		log.Fatal(backendType + " is not a supported backend")
 		return nil
