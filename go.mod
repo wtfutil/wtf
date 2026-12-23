@@ -7,7 +7,7 @@ require (
 	code.cloudfoundry.org/bytefmt v0.83.0
 	github.com/Microsoft/go-winio v0.6.2 // indirect
 	github.com/PagerDuty/go-pagerduty v1.8.0
-	github.com/adlio/trello v1.12.0
+	github.com/adlio/trello v1.14.0
 	github.com/alecthomas/chroma v0.10.0
 	github.com/andygrunwald/go-gerrit v1.2.0
 	github.com/briandowns/openweathermap v0.21.1
