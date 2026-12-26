@@ -75,6 +75,10 @@ func (widget *Widget) Refresh() {
 	widget.projects = widget.backend.BuildProjects()
 	widget.Sources = widget.backend.Sources()
 	widget.SetItemCount(len(widget.CurrentProject().Tasks))
+
+	// Rebuilt projects start unselected; carry over the highlighted row
+	widget.Selected = min(widget.Selected, len(widget.CurrentProject().Tasks)-1)
+	widget.CurrentProject().Index = widget.Selected
 	widget.display()
 }
 
