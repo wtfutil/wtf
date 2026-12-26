@@ -13,8 +13,7 @@ import (
 
 type fakeBackend struct {
 	backend.Backend
-	tasks  []backend.Task
-	closed []string
+	tasks []backend.Task
 }
 
 func (f *fakeBackend) BuildProjects() []*backend.Project {
