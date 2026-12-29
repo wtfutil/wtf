@@ -11,7 +11,10 @@ import (
 
 func (widget *Widget) initializeKeyboardControls() {
 	widget.InitializeHelpTextKeyboardControl(widget.ShowHelp)
-	widget.InitializeRefreshKeyboardControl(widget.Refresh)
+
+	// Unlike the common refresh key this doesn't run in the background. The refresh only reads a local
+	// file, and it replaces the same list that the keys below edit and save
+	widget.SetKeyboardChar("r", widget.Refresh, "Refresh widget")
 
 	widget.SetKeyboardChar("j", widget.NextTodo, "Select next item")
 	widget.SetKeyboardChar("k", widget.PrevTodo, "Select previous item")

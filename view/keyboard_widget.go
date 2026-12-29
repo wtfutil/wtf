@@ -2,6 +2,7 @@ package view
 
 import (
 	"fmt"
+	"sync/atomic"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/wtfutil/wtf/cfg"
@@ -85,10 +86,12 @@ func (widget *KeyboardWidget) InitializeHelpTextKeyboardControl(helpFunc func())
 }
 
 // InitializeRefreshKeyboardControl assigns the module's explicit refresh function to
-// the commom refresh key value
+// the commom refresh key value.
+// The refresh runs in the background, because key presses are handled on the tview event loop
+// and a refresh that waits on the network there would freeze the whole app
 func (widget *KeyboardWidget) InitializeRefreshKeyboardControl(refreshFunc func()) {
 	if refreshFunc != nil {
-		widget.SetKeyboardChar(refreshKeyChar, refreshFunc, "Refresh widget")
+		widget.SetKeyboardChar(refreshKeyChar, inBackground(refreshFunc), "Refresh widget")
 	}
 }
 
@@ -159,6 +162,24 @@ func (widget *KeyboardWidget) SetKeyboardKey(key tcell.Key, fn func(), helpText 
 }
 
 /* -------------------- Unexported Functions -------------------- */
+
+// inBackground wraps a function so that calling it returns immediately while the function runs
+// in its own goroutine. Calls made while the function is still running are ignored, so pressing
+// a key repeatedly doesn't pile up overlapping runs
+func inBackground(fn func()) func() {
+	var running atomic.Bool
+
+	return func() {
+		if !running.CompareAndSwap(false, true) {
+			return
+		}
+
+		go func() {
+			defer running.Store(false)
+			fn()
+		}()
+	}
+}
 
 // initializeCommonKeyboardControls sets up the keyboard controls that are common to
 // all widgets that accept keyboard input
