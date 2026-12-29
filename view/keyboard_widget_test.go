@@ -2,6 +2,7 @@ package view
 
 import (
 	"testing"
+	"time"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/stretchr/testify/assert"
@@ -193,6 +194,51 @@ func Test_InitializeRefreshKeyboardControl(t *testing.T) {
 
 		assert.NotNil(t, keyWid.charMap["r"])
 	})
+
+	t.Run("runs the refresh in the background, one at a time", func(t *testing.T) {
+		started := make(chan struct{}, 10)
+		release := make(chan struct{})
+
+		keyWid := testKeyboardWidget()
+		keyWid.InitializeRefreshKeyboardControl(func() {
+			started <- struct{}{}
+			<-release
+		})
+
+		press := func() {
+			handled := make(chan struct{})
+			go func() {
+				keyWid.InputCapture(tcell.NewEventKey(tcell.KeyRune, 'r', tcell.ModNone))
+				close(handled)
+			}()
+			waitFor(t, handled, "the key press to be handled while a refresh is running")
+		}
+
+		press()
+		waitFor(t, started, "the refresh to start")
+
+		// The first refresh is still running, so these must not start another one
+		press()
+		press()
+		assert.Never(t, func() bool { return len(started) > 0 }, 50*time.Millisecond, 5*time.Millisecond)
+
+		// Once it finishes, the key works again
+		close(release)
+		assert.Eventually(t, func() bool {
+			press()
+			return len(started) > 0
+		}, 5*time.Second, 5*time.Millisecond)
+	})
+}
+
+func waitFor(t *testing.T, ch <-chan struct{}, what string) {
+	t.Helper()
+
+	select {
+	case <-ch:
+	case <-time.After(5 * time.Second):
+		t.Fatalf("timed out waiting for %s", what)
+	}
 }
 
 func Test_HelpText(t *testing.T) {

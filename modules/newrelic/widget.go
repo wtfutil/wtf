@@ -35,15 +35,21 @@ func NewWidget(tviewApp *tview.Application, redrawChan chan bool, pages *tview.P
 		return widget.Clients[i].applicationId < widget.Clients[j].applicationId
 	})
 
-	widget.SetDisplayFunction(widget.Refresh)
+	widget.SetDisplayFunction(widget.display)
 
 	return &widget
 }
 
 /* -------------------- Exported Functions -------------------- */
 
+// Refresh loads the data of all the applications, so that switching between them doesn't have to
+// wait on the network, and displays the current one
 func (widget *Widget) Refresh() {
-	widget.Redraw(widget.content)
+	for _, client := range widget.Clients {
+		client.Refresh()
+	}
+
+	widget.display()
 }
 
 /* -------------------- Unexported Functions -------------------- */

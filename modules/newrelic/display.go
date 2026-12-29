@@ -8,27 +8,36 @@ import (
 	"github.com/wtfutil/wtf/wtf"
 )
 
+func (widget *Widget) display() {
+	widget.Redraw(widget.content)
+}
+
+// content only reads what Refresh has already loaded. It must not make any API calls, because it
+// also runs on the tview event loop when the user switches between applications
 func (widget *Widget) content() (string, string, bool) {
 	client := widget.currentData()
 	if client == nil {
 		return widget.CommonSettings().Title, " NewRelic data unavailable ", false
 	}
-	app, appErr := client.Application()
-	deploys, depErr := client.Deployments()
+
+	data := client.data.Load()
+	if data == nil {
+		return widget.CommonSettings().Title, " Loading NewRelic data... ", false
+	}
 
 	appName := "error"
-	if appErr == nil {
-		appName = app.Name
+	if data.applicationErr == nil {
+		appName = data.application.Name
 	}
 
 	var content string
 	title := fmt.Sprintf("%s - [green]%s[white]", widget.CommonSettings().Title, appName)
 	wrap := false
-	if depErr != nil {
+	if data.deploymentsErr != nil {
 		wrap = true
-		content = depErr.Error()
+		content = data.deploymentsErr.Error()
 	} else {
-		content = widget.contentFrom(deploys)
+		content = widget.contentFrom(data.deployments)
 	}
 
 	return title, content, wrap
