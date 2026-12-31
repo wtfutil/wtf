@@ -1,0 +1,54 @@
+# Run with wtfutil --config _sample_configs/cmdrunner_json.yml
+# Requires Python 3.8+. Only this sample contacts Bitpont's public, read-only API.
+# Compare the snapshot with https://www.bitpont.com/earn/base/aave/usdc/
+wtf:
+  grid:
+    columns: [42]
+    rows: [6]
+  mods:
+    reserve:
+      type: cmdrunner
+      title: "Aave V3 / Base / USDC"
+      enabled: true
+      position: {top: 0, left: 0, height: 1, width: 1}
+      refreshInterval: 5m
+      cmd: python3
+      # The literal block below is one argument. No shell or temporary script.
+      args:
+        - -I
+        - -c
+        - |
+          import json, math, sys, time
+          from http.client import HTTPException
+          from urllib.request import Request, urlopen
+
+          def rate(value):
+              if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                  raise ValueError
+              return f"{value:.2f}%"
+
+          try:
+              request = Request(sys.argv[1], headers={"User-Agent": "WTFUtil-CmdRunner-Example/1.0"})
+              with urlopen(request, timeout=8) as response:
+                  snapshot = json.loads(response.read(65536))
+              if snapshot["resource"] != "aave.reserve" or snapshot["state"] != "available":
+                  raise ValueError
+              data = snapshot["data"]
+              if data["chainId"] != 8453 or data["symbol"] != "USDC":
+                  raise ValueError
+              observed = snapshot["observedAt"] / 1000
+              if not -60 <= time.time() - observed <= 600:
+                  print("Stale or invalid observation time")
+              elif (data["active"], data["paused"], data["frozen"]) != (True, False, False):
+                  print("Reserve inactive, paused or frozen")
+              else:
+                  supply = rate(data["apy"])
+                  if type(data["borrowEnabled"]) is not bool:
+                      raise ValueError
+                  borrow = rate(data["variableBorrowApr"]) if data["borrowEnabled"] else "disabled"
+                  print(f"Supply APY           {supply}")
+                  print(f"Variable borrow APR  {borrow}")
+                  print(time.strftime("Observed %Y-%m-%d %H:%M UTC", time.gmtime(observed)))
+          except (HTTPException, OSError, KeyError, TypeError, ValueError, OverflowError):
+              print("Reserve data unavailable")
+        - https://www.bitpont.com/api/v1/read/aave.reserve?network=base
