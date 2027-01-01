@@ -9,7 +9,7 @@ import (
 const (
 	defaultFocusable = false
 	defaultTitle     = "Nano"
-	defaultRPCURL    = "https://node.somenano.com/proxy"
+	defaultRPCURL    = "https://rainstorm.city/api"
 	defaultPriceURL  = "https://api.coingecko.com/api/v3/simple/price"
 	defaultCurrency  = "usd"
 )
@@ -19,7 +19,7 @@ type Settings struct {
 	common *cfg.Common
 
 	accounts []string `help:"An array of Nano (XNO) addresses to watch, e.g. nano_1abc..."`
-	rpcURL   string   `help:"URL of a Nano node RPC that answers account_info. Defaults to SomeNano's public node." optional:"true"`
+	rpcURL   string   `help:"URL of a Nano node RPC that answers account_info. Defaults to Rainstorm City's public node." optional:"true"`
 	currency string   `help:"CoinGecko currency code used to show each balance's value, or an empty string to hide it. Defaults to usd." optional:"true"`
 	priceURL string   `help:"CoinGecko simple/price endpoint URL." optional:"true"`
 }

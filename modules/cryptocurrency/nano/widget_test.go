@@ -73,7 +73,7 @@ func newTestWidget(t *testing.T, yml string) *Widget {
 func TestDefaults(t *testing.T) {
 	widget := newTestWidget(t, `accounts: ["`+opened+`"]`)
 	assert.Equal(t, "Nano", widget.CommonSettings().Title)
-	assert.Equal(t, "https://node.somenano.com/proxy", widget.settings.rpcURL)
+	assert.Equal(t, "https://rainstorm.city/api", widget.settings.rpcURL)
 	assert.Equal(t, "usd", widget.settings.currency)
 	assert.Equal(t, []string{opened}, widget.settings.accounts)
 }
