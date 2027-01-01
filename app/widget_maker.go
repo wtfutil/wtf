@@ -20,6 +20,7 @@ import (
 	"github.com/wtfutil/wtf/modules/cryptocurrency/blockfolio"
 	"github.com/wtfutil/wtf/modules/cryptocurrency/cryptolive"
 	"github.com/wtfutil/wtf/modules/cryptocurrency/mempool"
+	"github.com/wtfutil/wtf/modules/cryptocurrency/nano"
 	"github.com/wtfutil/wtf/modules/datadog"
 	"github.com/wtfutil/wtf/modules/devto"
 	"github.com/wtfutil/wtf/modules/digitalclock"
@@ -250,6 +251,9 @@ func MakeWidget(
 	case "mempool":
 		settings := mempool.NewSettingsFromYAML(moduleName, moduleConfig, config)
 		widget = mempool.NewWidget(tviewApp, redrawChan, pages, settings)
+	case "nano":
+		settings := nano.NewSettingsFromYAML(moduleName, moduleConfig, config)
+		widget = nano.NewWidget(tviewApp, redrawChan, pages, settings)
 	case "nbascore":
 		settings := nbascore.NewSettingsFromYAML(moduleName, moduleConfig, config)
 		widget = nbascore.NewWidget(tviewApp, redrawChan, pages, settings)
