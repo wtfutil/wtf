@@ -23,20 +23,30 @@ func intStrConv(val int) string {
 	return valStr
 }
 
+// Converts an hour from 0 to 23 to the 12-hour clock, where midnight and noon are both 12
+func to12Hour(hour int) (int, string) {
+	ampm := AM
+	if hour >= 12 {
+		ampm = PM
+	}
+
+	hour %= 12
+	if hour == 0 {
+		hour = 12
+	}
+
+	return hour, ampm
+}
+
 // Returns Hour + minute + AM/PM information based on the settings
 func getHourMinute(hourFormat string) string {
 	strHours := intStrConv(time.Now().Hour())
 	AMPM := " "
 
 	if hourFormat == "12" {
-		hour := time.Now().Hour()
-		strHours = intStrConv(hour % 12)
-		if (hour % 12) == hour {
-			AMPM = AM
-		} else {
-			AMPM = PM
-		}
-
+		var hour int
+		hour, AMPM = to12Hour(time.Now().Hour())
+		strHours = intStrConv(hour)
 	}
 
 	strMinutes := intStrConv(time.Now().Minute())
